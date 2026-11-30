@@ -20,6 +20,10 @@ pip install bnb-chainkit
 
 It needs Python 3.10 or newer, and its only dependency is `requests`.
 
+> **Jenner upgrade (mainnet, 8 December 2026 at 02:30 UTC):** version 0.1.1 cannot correctly measure rules that use
+> the new millisecond clock, and CAS20 tokens have not been tested. **A result for these tokens can look clear but
+> still be wrong, so do not rely on it.** See [Limits](#limits).
+
 ## Try it
 
 ```console
@@ -172,6 +176,15 @@ passed.
 
 ## Limits
 
+* **No support for millisecond rules.** After the Jenner upgrade, contracts can read the time in milliseconds from the
+  precompile at `0x70` ([BEP-706](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-706.md)). bnb-chainkit only
+  sets whole seconds. For a rule that uses milliseconds, the wait it reports can be wrong, even when the result looks
+  clear. The comparison with the node and `--confirm` use the same whole seconds, so they cannot catch this. Rules
+  that use only `block.number` or `block.timestamp` do not depend on this clock.
+* **CAS20 tokens have not been tested.** Jenner adds the code for these tokens, which run inside the node instead of as
+  normal contracts ([BEP-702](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-702.md)). Their addresses start
+  with `0xCA52` and then 16 zeros. bnb-chainkit does not detect them, so do not rely on a result for one, even if it
+  looks clear.
 * **This is not a security audit or financial advice.** A result only covers the tested block, trade size, pools and new
   addresses. The owner of a token may be able to change its rules at any time, and may treat other addresses
   differently.
@@ -194,7 +207,8 @@ The full method, every check and the complete list of limits are in the
 
 Others have worked on parts of this problem. The specification links to their work, including
 [a comparison of how clients handle simulated time](https://github.com/ethereum/execution-apis/issues/935) and
-[Base's change to its own client](https://github.com/base/base/pull/5043). Local forks made with Foundry or Hardhat can
+[Base's change to its own client](https://github.com/base/base/pull/5043). We reported how `eth_simulateV1` handles time
+on BNB Smart Chain in [bnb-chain/bsc issue 3909](https://github.com/bnb-chain/bsc/issues/3909). Local forks made with Foundry or Hardhat can
 also set the block number and time.
 
 ## Development
@@ -211,7 +225,7 @@ really runs the code that the package injects. Line and branch coverage must sta
 
 ## Status and license
 
-Version 0.1.0 is an early release, so its Python API may change before version 1.0. See the
+Version 0.1.1 is an early release, so its Python API may change before version 1.0. See the
 [changelog](https://github.com/pmzomo/bnb-chainkit/blob/main/CHANGELOG.md) for changes, and the
 [security policy](https://github.com/pmzomo/bnb-chainkit/blob/main/SECURITY.md) for how to report a security problem.
 

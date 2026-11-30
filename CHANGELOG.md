@@ -2,6 +2,16 @@
 
 All important changes are listed here. This project follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 (2026-12-01)
+
+This release only changes the documentation and version number. The way tokens are measured is the same.
+
+* Warns that rules using the Jenner upgrade's millisecond clock cannot be measured correctly. The upgrade is scheduled
+  for mainnet on 8 December 2026 at 02:30 UTC. A result can look clear but still be wrong.
+* Warns that CAS20 tokens have not been tested and are not detected.
+* Links to our [report](https://github.com/bnb-chain/bsc/issues/3909) about how `eth_simulateV1` handles time on BNB
+  Smart Chain.
+
 ## 0.1.0 (2026-11-30)
 
 First release.

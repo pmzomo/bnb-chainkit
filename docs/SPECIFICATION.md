@@ -1,6 +1,6 @@
 # bnb-chainkit specification
 
-Version 0.1.0, 30 November 2026
+Version 0.1.1, 1 December 2026
 
 This document explains what bnb-chainkit measures, how it works, when it refuses to answer, and what it cannot do.
 
@@ -243,6 +243,19 @@ A report may come from someone else, so every value used by `replay` is checked 
 
 ## 8. Limits
 
+* **Rules that use milliseconds are not supported.** The Jenner upgrade is scheduled for mainnet on 8 December 2026 at
+  02:30 UTC. It adds a precompile at `0x70` that returns the block time in milliseconds
+  ([BEP-706](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-706.md)). This package sets only whole seconds. It
+  does not set the millisecond part, which BNB Smart Chain reads from `prevRandao`. On a real chain, a difference of S
+  seconds in `block.timestamp` can be almost one second more or less in milliseconds. The wait reported for a rule
+  that uses milliseconds can therefore be wrong, even when the verdict looks clear. The witness does not read `0x70`.
+  The comparison with the node, the second endpoint and `replay` use the same whole seconds, so none of these checks
+  can catch this. Rules that use only `block.number` or `block.timestamp` do not depend on this clock.
+* **CAS20 tokens have not been tested.** Jenner also adds the code for CAS20 tokens
+  ([BEP-702](https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-702.md)). Creating them also needs a separate
+  governance step. These tokens run inside the node, not as contract code. The readers in section 2 work by replacing
+  a contract's code, so they may not run at a CAS20 address. The package does not detect these tokens. Their addresses
+  start with `0xCA52` and then 16 zeros. Do not rely on a result for one, even if it looks clear.
 * **A simulation moves the clock, not the rest of the world.** Price feeds and other outside data stay the same. If a
   token needs fresh data, it can look blocked later, just like a trap that starts later. Because the tool cannot tell
   them apart, `blocked_later` counts as unclear. For the same reason, a waiting rule combined with a check for fresh
@@ -270,6 +283,8 @@ A report may come from someone else, so every value used by `replay` is checked 
 
 * [Issue 935](https://github.com/ethereum/execution-apis/issues/935) in the Ethereum execution APIs compares how
   clients handle repeated timestamps and the default time step in `eth_simulateV1`.
+* [Issue 3909](https://github.com/bnb-chain/bsc/issues/3909) in `bnb-chain/bsc` is our report about how
+  `eth_simulateV1` handles time on BNB Smart Chain. It includes a script that repeats the tests.
 * [Base](https://github.com/base/base/pull/5043) changed its own client to simulate several blocks in one second.
 * [Transaction Simulation Evasion](https://github.com/maxamin/transaction-simulation-evasion) is a guide to contracts
   that behave differently when simulated. It recommends running simulations in several contexts.
